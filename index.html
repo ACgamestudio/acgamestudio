@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   background:radial-gradient(70% 60% at 50% 45%,transparent 40%,rgba(3,2,8,.85) 100%)}
 
 /* ================= TELA DE ENTRADA ================= */
-#boot{position:fixed;inset:0;z-index:90;background:#000;display:grid;
+#boot{position:fixed;inset:0;z-index:90;background:radial-gradient(70% 60% at 50% 42%,#0E1013,#000 78%);display:grid;
   grid-template-rows:1fr auto auto;align-items:center;justify-items:center;
   padding:clamp(16px,4vh,40px) 20px calc(18px + env(safe-area-inset-bottom))}
 #boot.gone{animation:bootOut .9s cubic-bezier(.7,0,.2,1) forwards}
@@ -50,27 +50,32 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
  100%{opacity:0;transform:scale(3.6);filter:blur(14px);visibility:hidden}}
 .stage{width:min(1000px,100%);display:grid;place-items:center;position:relative}
 #introVid{width:100%;max-height:62vh;object-fit:contain;display:block;
-  filter:drop-shadow(0 0 70px rgba(160,140,255,.18))}
+  filter:drop-shadow(0 0 70px rgba(226,232,240,.14))}
 .boot-actions{display:grid;justify-items:center;gap:14px;opacity:0;transform:translateY(14px);
   transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
 .boot-actions.in{opacity:1;transform:none}
-.btn-enter{position:relative;padding:19px 40px;border-radius:999px;
-  font-family:var(--display);font-size:clamp(15px,2.6vw,21px);letter-spacing:.06em;color:#0B0616;
-  background:linear-gradient(120deg,#FFD23F,#FF9F1C 55%,#FF5DA2);
-  box-shadow:0 18px 44px -16px rgba(255,159,28,.85);
-  animation:ring 2.8s 1.2s infinite;transition:transform .18s ease}
+.btn-enter{position:relative;padding:19px 40px;border-radius:999px;overflow:hidden;
+  font-family:var(--display);font-size:clamp(15px,2.6vw,21px);letter-spacing:.06em;color:#14161A;
+  background:linear-gradient(158deg,#FDFEFF 0%,#D3D8DE 20%,#8E959E 44%,#F4F7FA 58%,#AAB1BA 76%,#71777F 100%);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 18px 44px -18px rgba(220,228,238,.55),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 6px rgba(0,0,0,.28);
+  animation:ring 3s 1.2s infinite;transition:transform .18s ease,filter .18s ease}
+.btn-enter::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-45%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);
+  transform:skewX(-18deg);animation:sheen 4.4s 1.6s infinite}
+@keyframes sheen{0%{left:-45%}22%{left:125%}100%{left:125%}}
 .btn-enter:hover{transform:translateY(-3px) scale(1.03)}
 .btn-enter:active{transform:scale(.97)}
-@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,210,63,.45),0 18px 44px -16px rgba(255,159,28,.85)}
- 70%{box-shadow:0 0 0 26px rgba(255,210,63,0),0 18px 44px -16px rgba(255,159,28,.5)}
- 100%{box-shadow:0 0 0 0 rgba(255,210,63,0),0 18px 44px -16px rgba(255,159,28,.85)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(226,232,240,.40),0 18px 44px -18px rgba(220,228,238,.55),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 6px rgba(0,0,0,.28)}
+ 70%{box-shadow:0 0 0 24px rgba(226,232,240,0),0 18px 44px -18px rgba(220,228,238,.3),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 6px rgba(0,0,0,.28)}
+ 100%{box-shadow:0 0 0 0 rgba(226,232,240,0),0 18px 44px -18px rgba(220,228,238,.55),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 6px rgba(0,0,0,.28)}}
 .credit{font-family:var(--mono);font-size:clamp(10px,2vw,12px);letter-spacing:.28em;
-  text-transform:uppercase;color:#6E6689;text-align:center;line-height:1.9}
-.credit b{color:#B9AFD0;font-weight:500}
+  text-transform:uppercase;color:#767C85;text-align:center;line-height:1.9}
+.credit b{color:#E6EAEF;font-weight:500}
 .boot-mini{position:absolute;top:14px;right:14px;display:flex;gap:8px;z-index:2}
 .boot-mini button{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
-  color:#7C7396;border:1px solid #251E3D;padding:8px 13px;border-radius:999px;transition:.2s}
-.boot-mini button:hover{color:var(--bone);border-color:#4B3E72}
+  color:#8A9099;border:1px solid #2A2E34;padding:8px 13px;border-radius:999px;transition:.2s}
+.boot-mini button:hover{color:#EDF1F5;border-color:#6E747D;background:rgba(255,255,255,.05)}
 
 /* ================= HUD ================= */
 #hud{position:fixed;top:0;left:0;right:0;height:var(--hud-h);z-index:40;display:flex;align-items:center;
@@ -117,13 +122,13 @@ body.playing #viewport{opacity:1;pointer-events:auto;transition:opacity .8s .15s
   transition:transform .32s cubic-bezier(.2,1.4,.4,1),box-shadow .32s}
 @keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.015)}}
 .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;
-  filter:saturate(.88) brightness(.82) contrast(1.03);transition:filter .35s,transform .5s;transform:scale(1.02)}
+  filter:saturate(.96) brightness(.97) contrast(1.02);transition:filter .35s,transform .5s;transform:scale(1.02)}
 .orb::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle at 50% 118%,color-mix(in srgb,var(--c) 55%,transparent),transparent 62%);
-  mix-blend-mode:screen;opacity:.75}
+  mix-blend-mode:screen;opacity:.42}
 .portal:hover .orb,.portal:focus-visible .orb{transform:scale(1.08);
   box-shadow:0 0 78px -6px color-mix(in srgb,var(--c) 92%,transparent)}
-.portal:hover .pic{filter:saturate(1.12) brightness(1.06);transform:scale(1.1)}
+.portal:hover .pic{filter:saturate(1.15) brightness(1.1);transform:scale(1.1)}
 .glyph{position:relative;z-index:2;font-size:calc(var(--size)*.36);line-height:1;
   filter:drop-shadow(0 4px 10px rgba(0,0,0,.7));transition:transform .3s cubic-bezier(.2,1.6,.4,1)}
 .portal.has-img .glyph{position:absolute;bottom:-4%;left:-2%;font-size:calc(var(--size)*.2);
@@ -476,7 +481,7 @@ const GAMES = [
    desc:'Pense rápido. Escolha uma letra. Vença!',
    nost:'Folha dobrada em seis colunas e o grito de STOP no meio da sala.',
    url:'https://acgamestudio.github.io/adedanha', trail:['A','Z','K']},
-  {id:'puppyclown', name:'PuppyClown', glyph:'🤡', color:'#FF5DA2', img:null,
+  {id:'puppyclown', name:'PuppyClown', glyph:'🤡', color:'#FF5DA2', img:'puppyclown',
    desc:'Uma aventura maluca está esperando por você...',
    nost:'O circo que chegava na cidade, montava a lona e sumia na segunda.',
    url:'https://acgamestudio.github.io/PuppyClown', trail:['🎈','🎊','🤡']}
