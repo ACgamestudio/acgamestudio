@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#07060F">
 <meta property="og:title" content="AC Game Studio — Play World">
 <meta property="og:description" content="Sete jogos. Uma infância inteira.">
-<meta property="og:image" content="assets/produtora-poster.jpg">
+<meta property="og:image" content="assets/logo-ac.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -42,15 +42,62 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   background:radial-gradient(70% 60% at 50% 45%,transparent 40%,rgba(3,2,8,.85) 100%)}
 
 /* ================= TELA DE ENTRADA ================= */
-#boot{position:fixed;inset:0;z-index:90;background:radial-gradient(70% 60% at 50% 42%,#0E1013,#000 78%);display:grid;
+#boot{position:fixed;inset:0;z-index:90;overflow:hidden;background:radial-gradient(72% 62% at 50% 40%,rgba(16,20,26,.86),rgba(2,2,5,.97) 76%);display:grid;
   grid-template-rows:1fr auto auto;align-items:center;justify-items:center;
   padding:clamp(16px,4vh,40px) 20px calc(18px + env(safe-area-inset-bottom))}
 #boot.gone{animation:bootOut .9s cubic-bezier(.7,0,.2,1) forwards}
 @keyframes bootOut{60%{opacity:1;transform:scale(1.3);filter:blur(2px)}
  100%{opacity:0;transform:scale(3.6);filter:blur(14px);visibility:hidden}}
-.stage{width:min(1000px,100%);display:grid;place-items:center;position:relative}
-#introVid{width:100%;max-height:62vh;object-fit:contain;display:block;
-  filter:drop-shadow(0 0 70px rgba(226,232,240,.14))}
+.stage{width:min(1000px,100%);display:grid;place-items:center;position:relative;z-index:2}
+/* piso em perspectiva */
+.grid-floor{position:absolute;left:-25%;right:-25%;bottom:-8%;height:58%;z-index:0;pointer-events:none;
+  perspective:340px;perspective-origin:50% 0;opacity:.55;
+  -webkit-mask-image:linear-gradient(#000 8%,transparent 92%);mask-image:linear-gradient(#000 8%,transparent 92%)}
+.grid-floor i{position:absolute;inset:-60% 0 0 0;transform:rotateX(74deg);transform-origin:50% 100%;
+  background-image:
+    linear-gradient(90deg,rgba(178,196,214,.24) 1px,transparent 1px),
+    linear-gradient(rgba(178,196,214,.24) 1px,transparent 1px);
+  background-size:66px 66px;animation:floorRun 3.6s linear infinite}
+@keyframes floorRun{to{background-position:0 66px}}
+/* scanlines */
+.scan{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.16;
+  background:repeating-linear-gradient(rgba(255,255,255,.10) 0 1px,transparent 1px 4px)}
+.scan::after{content:"";position:absolute;left:0;right:0;height:22%;
+  background:linear-gradient(rgba(255,255,255,0),rgba(210,228,255,.10),rgba(255,255,255,0));
+  animation:scanRun 6.5s linear infinite}
+@keyframes scanRun{0%{top:-25%}100%{top:105%}}
+
+/* logo */
+.logo-wrap{position:relative;display:grid;place-items:center;margin:5vh 0 0;line-height:0}
+#acLogo{position:relative;z-index:2;display:block;width:min(560px,74vw);height:auto;
+  filter:drop-shadow(0 0 18px rgba(226,240,255,.35)) drop-shadow(0 0 70px rgba(140,190,255,.22));
+  animation:logoIn 1.5s cubic-bezier(.16,1,.3,1) both, logoGlow 4.6s 1.5s ease-in-out infinite}
+@keyframes logoIn{0%{opacity:0;transform:scale(.86) translateY(18px);filter:blur(16px) brightness(2.4)}
+ 55%{opacity:1;filter:blur(0) brightness(1.5)}
+ 100%{opacity:1;transform:none;filter:drop-shadow(0 0 18px rgba(226,240,255,.35)) drop-shadow(0 0 70px rgba(140,190,255,.22))}}
+@keyframes logoGlow{0%,100%{filter:drop-shadow(0 0 16px rgba(226,240,255,.30)) drop-shadow(0 0 60px rgba(140,190,255,.18))}
+ 50%{filter:drop-shadow(0 0 26px rgba(236,246,255,.55)) drop-shadow(0 0 96px rgba(150,200,255,.34))}}
+.shine{position:absolute;inset:0;margin:auto;z-index:3;width:min(560px,74vw);aspect-ratio:424/322;pointer-events:none;
+  -webkit-mask:url(assets/logo-ac.png) center/contain no-repeat;mask:url(assets/logo-ac.png) center/contain no-repeat;
+  background:linear-gradient(102deg,transparent 38%,rgba(120,210,255,.9) 48%,rgba(255,255,255,.95) 52%,transparent 62%);
+  background-size:280% 100%;background-position:150% 0;animation:chrome 5s 1.9s ease-in-out infinite}
+@keyframes chrome{0%{background-position:150% 0}42%{background-position:-60% 0}100%{background-position:-60% 0}}
+/* anéis de energia */
+.ring{position:absolute;inset:0;margin:auto;z-index:1;border-radius:50%;pointer-events:none}
+.ring.r1{width:min(660px,88vw);aspect-ratio:1;border:1px solid rgba(180,205,230,.16);
+  animation:spin 26s linear infinite}
+.ring.r1::before,.ring.r1::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;
+  background:#DCE7F5;box-shadow:0 0 14px #9FD4FF;top:-4px;left:50%}
+.ring.r1::after{top:auto;bottom:-4px}
+.ring.r2{width:min(500px,70vw);aspect-ratio:1;border:1px dashed rgba(150,190,230,.20);
+  animation:spin 18s linear infinite reverse}
+.ring.r3{width:min(420px,58vw);aspect-ratio:1;border:2px solid rgba(200,225,255,.35);
+  animation:pulseRing 3.4s ease-out infinite}
+@keyframes pulseRing{0%{opacity:.5;transform:scale(.82)}70%{opacity:0;transform:scale(1.5)}100%{opacity:0}}
+/* reflexo */
+.reflect{margin-top:14px;width:min(560px,74vw);opacity:.16;transform:scaleY(-1);filter:blur(1px);
+  -webkit-mask-image:linear-gradient(transparent 42%,#000 100%);mask-image:linear-gradient(transparent 42%,#000 100%)}
+.reflect img{width:100%;display:block}
 .boot-actions{display:grid;justify-items:center;gap:14px;opacity:0;transform:translateY(14px);
   transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
 .boot-actions.in{opacity:1;transform:none}
@@ -72,10 +119,6 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .credit{font-family:var(--mono);font-size:clamp(10px,2vw,12px);letter-spacing:.28em;
   text-transform:uppercase;color:#767C85;text-align:center;line-height:1.9}
 .credit b{color:#E6EAEF;font-weight:500}
-.boot-mini{position:absolute;top:14px;right:14px;display:flex;gap:8px;z-index:2}
-.boot-mini button{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
-  color:#8A9099;border:1px solid #2A2E34;padding:8px 13px;border-radius:999px;transition:.2s}
-.boot-mini button:hover{color:#EDF1F5;border-color:#6E747D;background:rgba(255,255,255,.05)}
 
 /* ================= HUD ================= */
 #hud{position:fixed;top:0;left:0;right:0;height:var(--hud-h);z-index:40;display:flex;align-items:center;
@@ -107,11 +150,6 @@ body.playing #viewport{opacity:1;pointer-events:auto;transition:opacity .8s .15s
 #camera{position:absolute;top:0;left:0;transform-origin:0 0;
   transition:transform 1s cubic-bezier(.22,1,.36,1);will-change:transform}
 #world{position:relative}
-#links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.ley{fill:none;stroke:url(#leyGrad);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:9 16;
-  opacity:.5;animation:flow 2.8s linear infinite}
-.ley-glow{fill:none;stroke:#7C5CFF;stroke-width:10;opacity:.08;filter:blur(7px)}
-@keyframes flow{to{stroke-dashoffset:-50}}
 
 .portal{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;cursor:pointer;--c:#fff}
 .orb{position:relative;width:var(--size);height:var(--size);border-radius:50%;display:grid;place-items:center;
@@ -202,10 +240,15 @@ body.playing #viewport{opacity:1;pointer-events:auto;transition:opacity .8s .15s
 .btn-back:hover{color:var(--bone);border-color:var(--bone-dim)}
 
 #dice{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,150%);
-  z-index:38;padding:15px 26px;border-radius:999px;font-family:var(--display);font-size:14px;color:#0A0614;
-  background:linear-gradient(110deg,#38D9A9,#2EC4F1 60%,#7C5CFF);
-  box-shadow:0 16px 44px -16px rgba(46,196,241,.9);
+  z-index:38;padding:15px 30px;border-radius:999px;overflow:hidden;
+  font-family:var(--display);font-size:14px;letter-spacing:.05em;color:#14161A;
+  background:linear-gradient(158deg,#FDFEFF 0%,#D3D8DE 20%,#8E959E 44%,#F4F7FA 58%,#AAB1BA 76%,#71777F 100%);
+  border:1px solid rgba(255,255,255,.5);
+  box-shadow:0 16px 40px -18px rgba(220,228,238,.6),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 6px rgba(0,0,0,.26);
   transition:transform .6s cubic-bezier(.16,1,.3,1),filter .2s;white-space:nowrap}
+#dice::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-48%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);
+  transform:skewX(-18deg);animation:sheen 6s 3s infinite}
 body.playing #dice{transform:translate(-50%,0);transition-delay:.7s}
 body.focused #dice,body.panel #dice{transform:translate(-50%,190%);transition-delay:0s}
 #dice:hover{filter:brightness(1.12)}
@@ -328,14 +371,15 @@ body.focused .hint,body.panel .hint{opacity:0;transition-delay:0s}
 
 <!-- ============ ENTRADA ============ -->
 <section id="boot">
-  <div class="boot-mini">
-    <button id="unmuteBtn">🔊 Ouvir vinheta</button>
-    <button id="skipBtn">Pular ⏭</button>
-  </div>
+  <div class="grid-floor"><i></i></div>
+  <div class="scan"></div>
   <div class="stage">
-    <video id="introVid" playsinline muted autoplay preload="auto" poster="assets/produtora-poster.jpg">
-      <source src="assets/produtora.mp4" type="video/mp4">
-    </video>
+    <div class="logo-wrap">
+      <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <img id="acLogo" src="assets/logo-ac.png" alt="AC Game Studio" width="424" height="322">
+      <div class="shine"></div>
+    </div>
+    <div class="reflect" aria-hidden="true"><img src="assets/logo-ac.png" alt=""></div>
   </div>
   <div class="boot-actions" id="bootActions">
     <button class="btn-enter" id="enterBtn">▶ ENTRAR NO MUNDO</button>
@@ -364,21 +408,12 @@ body.focused .hint,body.panel .hint{opacity:0;transition-delay:0s}
 <div id="viewport">
   <div id="camera">
     <div id="world">
-      <svg id="links" aria-hidden="true">
-        <defs>
-          <linearGradient id="leyGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#FFD23F"/><stop offset="50%" stop-color="#FF5DA2"/>
-            <stop offset="100%" stop-color="#2EC4F1"/>
-          </linearGradient>
-        </defs>
-        <g id="leyGlow"></g><g id="leyLines"></g>
-      </svg>
     </div>
   </div>
 </div>
 
 <div class="hint">clique num portal para focar · esc volta · 5 segredos escondidos no mapa</div>
-<button id="dice">🎲 Escolher meu jogo</button>
+<button id="dice">ESCOLHER MEU JOGO</button>
 
 <!-- ============ CARD ============ -->
 <aside id="card" role="dialog" aria-live="polite">
@@ -469,7 +504,7 @@ const GAMES = [
    desc:'Prepare sua tampinha. A corrida vai começar!',
    nost:'A tampinha amassada na pedra, a pista riscada no quintal.',
    url:'https://acgamestudio.github.io/corrida-de-tampinhas', trail:['🔴','🏁','💨']},
-  {id:'clawverse', name:'Clawverse', glyph:'🦀', color:'#7C5CFF', img:'clawverse', big:true,
+  {id:'clawverse', name:'Clawverse', glyph:'🐱', color:'#7C5CFF', img:'clawverse', big:true,
    desc:'Um universo de personagens, poderes e aventuras.',
    nost:'Aquele desenho que você corria da rua pra não perder.',
    url:'https://acgamestudio.github.io/Clawverse', trail:['✨','🐱','⚡']},
@@ -548,27 +583,12 @@ const Audio_ = (() => {
 })();
 
 /* ============ BOOT ============ */
-const vid = $('#introVid'), actions = $('#bootActions');
-let actionsShown = false;
-const showActions = () => { if (!actionsShown) { actionsShown = true; actions.classList.add('in'); } };
-vid.addEventListener('loadedmetadata', () => {
-  const t = Math.max((vid.duration || 7.4) - 2.2, .5) * 1000;
-  setTimeout(showActions, t);
-});
-vid.addEventListener('ended', () => { vid.pause(); showActions(); });
-vid.play().catch(() => showActions());
-setTimeout(showActions, 8200);
-
-$('#unmuteBtn').addEventListener('click', e => {
-  vid.muted = false; vid.currentTime = 0; vid.play();
-  e.currentTarget.textContent = '🔊 Vinheta com som';
-});
-$('#skipBtn').addEventListener('click', () => { vid.pause(); enterWorld(); });
+const actions = $('#bootActions');
+setTimeout(() => actions.classList.add('in'), 1150);
 $('#enterBtn').addEventListener('click', enterWorld);
 
 function enterWorld() {
   setSound(true); Audio_.launch();
-  vid.pause();
   $('#boot').classList.add('gone');
   document.body.classList.add('playing');
   setTimeout(() => $('#boot').style.display = 'none', 950);
@@ -576,7 +596,6 @@ function enterWorld() {
 
 /* ============ MAPA ============ */
 const world = $('#world'), camera = $('#camera'), viewport = $('#viewport');
-const svg = $('#links'), gLines = $('#leyLines'), gGlow = $('#leyGlow');
 let W = 1440, H = 900, portals = [], pos = [];
 
 GAMES.forEach((g, i) => {
@@ -616,7 +635,6 @@ function layout() {
   const mob = innerWidth < 860; state.mob = mob;
   W = mob ? 680 : 1440; H = mob ? 1240 : 900;
   world.style.width = W + 'px'; world.style.height = H + 'px';
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const cx = W / 2, cy = mob ? H * .5 : H * .49;
   const rx = mob ? W * .34 : W * .365, ry = mob ? H * .385 : H * .335;
   pos = GAMES.map((_, i) => {
@@ -630,15 +648,6 @@ function layout() {
     portals[i].querySelector('.orb').style.setProperty('--size', s + 'px');
   });
   EGGS.forEach(e => { e.el.style.left = (e.rx * W) + 'px'; e.el.style.top = (e.ry * H) + 'px'; });
-  let d = '';
-  for (let i = 0; i < pos.length; i++) {
-    const p = pos[i], q = pos[(i + 1) % pos.length];
-    const mx = (p[0]+q[0])/2, my = (p[1]+q[1])/2;
-    const vx = mx - cx, vy = my - cy, len = Math.hypot(vx, vy) || 1;
-    d += `M${p[0].toFixed(1)} ${p[1].toFixed(1)} Q${(mx + vx/len*40).toFixed(1)} ${(my + vy/len*40).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)} `;
-  }
-  gLines.innerHTML = `<path class="ley" d="${d}"/>`;
-  gGlow.innerHTML = `<path class="ley-glow" d="${d}"/>`;
   resetCamera(true);
 }
 
