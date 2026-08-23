@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR"><!-- AC Play World · build 5 -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -42,15 +42,16 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   background:radial-gradient(70% 60% at 50% 45%,transparent 40%,rgba(3,2,8,.85) 100%)}
 
 /* ================= TELA DE ENTRADA ================= */
-#boot{--logoW:min(560px,74vw,40vh);position:fixed;inset:0;z-index:90;overflow:hidden;background:radial-gradient(72% 62% at 50% 40%,rgba(16,20,26,.86),rgba(2,2,5,.97) 76%);display:grid;
-  grid-template-rows:1fr auto auto;align-items:center;justify-items:center;align-content:center;gap:clamp(14px,3vh,30px);
-  padding:clamp(14px,3vh,32px) 20px calc(18px + env(safe-area-inset-bottom))}
+#boot{--logoW:min(520px,70vw,34vh);--footer:calc(150px + env(safe-area-inset-bottom));
+  position:fixed;inset:0;z-index:90;overflow:hidden;display:block;
+  background:radial-gradient(72% 62% at 50% 40%,rgba(16,20,26,.86),rgba(2,2,5,.97) 76%)}
 #boot.gone{animation:bootOut .9s cubic-bezier(.7,0,.2,1) forwards}
 @keyframes bootOut{60%{opacity:1;transform:scale(1.3);filter:blur(2px)}
  100%{opacity:0;transform:scale(3.6);filter:blur(14px);visibility:hidden}}
-.stage{width:min(1000px,100%);min-height:0;display:grid;place-items:center;position:relative;z-index:2}
+.stage{position:absolute;left:0;right:0;top:0;bottom:var(--footer);z-index:2;
+  display:grid;place-items:center;align-content:center;overflow:hidden;padding:0 16px}
 /* piso em perspectiva */
-.grid-floor{position:absolute;left:-25%;right:-25%;bottom:-8%;height:58%;z-index:0;pointer-events:none;
+.grid-floor{position:absolute;left:-25%;right:-25%;bottom:0;height:46%;z-index:0;pointer-events:none;
   perspective:340px;perspective-origin:50% 0;opacity:.55;
   -webkit-mask-image:linear-gradient(#000 8%,transparent 92%);mask-image:linear-gradient(#000 8%,transparent 92%)}
 .grid-floor i{position:absolute;inset:-60% 0 0 0;transform:rotateX(74deg);transform-origin:50% 100%;
@@ -68,7 +69,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 @keyframes scanRun{0%{top:-25%}100%{top:105%}}
 
 /* logo */
-.logo-wrap{position:relative;display:grid;place-items:center;margin:3vh 0 0;line-height:0}
+.logo-wrap{position:relative;display:grid;place-items:center;line-height:0}
 #acLogo{position:relative;z-index:2;display:block;width:var(--logoW);height:auto;
   filter:drop-shadow(0 0 18px rgba(226,240,255,.35)) drop-shadow(0 0 70px rgba(140,190,255,.22));
   animation:logoIn 1.5s cubic-bezier(.16,1,.3,1) both, logoGlow 4.6s 1.5s ease-in-out infinite}
@@ -95,12 +96,12 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   animation:pulseRing 3.4s ease-out infinite}
 @keyframes pulseRing{0%{opacity:.5;transform:scale(.82)}70%{opacity:0;transform:scale(1.5)}100%{opacity:0}}
 /* reflexo */
-.reflect{margin-top:10px;width:var(--logoW);max-height:9vh;overflow:hidden;opacity:.16;transform:scaleY(-1);filter:blur(1px);
+.reflect{margin-top:8px;width:var(--logoW);max-height:min(70px,8vh);overflow:hidden;opacity:.16;transform:scaleY(-1);filter:blur(1px);
   -webkit-mask-image:linear-gradient(transparent 42%,#000 100%);mask-image:linear-gradient(transparent 42%,#000 100%)}
 .reflect img{width:100%;display:block}
-.boot-actions{display:grid;justify-items:center;gap:14px;opacity:0;transform:translateY(14px);
-  transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
-.boot-actions.in{opacity:1;transform:none}
+.boot-actions{position:absolute;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));z-index:4;
+  display:grid;justify-items:center;animation:bootBtnIn .8s 1.1s both}
+@keyframes bootBtnIn{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
 .btn-enter{position:relative;padding:19px 40px;border-radius:999px;overflow:hidden;
   font-family:var(--display);font-size:clamp(15px,2.6vw,21px);letter-spacing:.06em;color:#14161A;
   background:linear-gradient(158deg,#FDFEFF 0%,#D3D8DE 20%,#8E959E 44%,#F4F7FA 58%,#AAB1BA 76%,#71777F 100%);
@@ -116,8 +117,11 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(226,232,240,.40),0 18px 44px -18px rgba(220,228,238,.55),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 6px rgba(0,0,0,.28)}
  70%{box-shadow:0 0 0 24px rgba(226,232,240,0),0 18px 44px -18px rgba(220,228,238,.3),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 6px rgba(0,0,0,.28)}
  100%{box-shadow:0 0 0 0 rgba(226,232,240,0),0 18px 44px -18px rgba(220,228,238,.55),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 6px rgba(0,0,0,.28)}}
-.credit{font-family:var(--mono);font-size:clamp(10px,2vw,12px);letter-spacing:.28em;
-  text-transform:uppercase;color:#767C85;text-align:center;line-height:1.9}
+.credit{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));z-index:4;
+  font-family:var(--mono);font-size:clamp(10px,2vw,12px);letter-spacing:.28em;
+  text-transform:uppercase;color:#767C85;text-align:center;line-height:1.8;
+  animation:bootBtnIn2 .8s 1.4s both}
+@keyframes bootBtnIn2{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .credit b{color:#E6EAEF;font-weight:500}
 
 /* ================= HUD ================= */
@@ -583,8 +587,6 @@ const Audio_ = (() => {
 })();
 
 /* ============ BOOT ============ */
-const actions = $('#bootActions');
-setTimeout(() => actions.classList.add('in'), 1150);
 $('#enterBtn').addEventListener('click', enterWorld);
 
 function enterWorld() {
