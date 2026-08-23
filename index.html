@@ -42,13 +42,13 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   background:radial-gradient(70% 60% at 50% 45%,transparent 40%,rgba(3,2,8,.85) 100%)}
 
 /* ================= TELA DE ENTRADA ================= */
-#boot{position:fixed;inset:0;z-index:90;overflow:hidden;background:radial-gradient(72% 62% at 50% 40%,rgba(16,20,26,.86),rgba(2,2,5,.97) 76%);display:grid;
-  grid-template-rows:1fr auto auto;align-items:center;justify-items:center;
-  padding:clamp(16px,4vh,40px) 20px calc(18px + env(safe-area-inset-bottom))}
+#boot{--logoW:min(560px,74vw,40vh);position:fixed;inset:0;z-index:90;overflow:hidden;background:radial-gradient(72% 62% at 50% 40%,rgba(16,20,26,.86),rgba(2,2,5,.97) 76%);display:grid;
+  grid-template-rows:1fr auto auto;align-items:center;justify-items:center;align-content:center;gap:clamp(14px,3vh,30px);
+  padding:clamp(14px,3vh,32px) 20px calc(18px + env(safe-area-inset-bottom))}
 #boot.gone{animation:bootOut .9s cubic-bezier(.7,0,.2,1) forwards}
 @keyframes bootOut{60%{opacity:1;transform:scale(1.3);filter:blur(2px)}
  100%{opacity:0;transform:scale(3.6);filter:blur(14px);visibility:hidden}}
-.stage{width:min(1000px,100%);display:grid;place-items:center;position:relative;z-index:2}
+.stage{width:min(1000px,100%);min-height:0;display:grid;place-items:center;position:relative;z-index:2}
 /* piso em perspectiva */
 .grid-floor{position:absolute;left:-25%;right:-25%;bottom:-8%;height:58%;z-index:0;pointer-events:none;
   perspective:340px;perspective-origin:50% 0;opacity:.55;
@@ -68,8 +68,8 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 @keyframes scanRun{0%{top:-25%}100%{top:105%}}
 
 /* logo */
-.logo-wrap{position:relative;display:grid;place-items:center;margin:5vh 0 0;line-height:0}
-#acLogo{position:relative;z-index:2;display:block;width:min(560px,74vw);height:auto;
+.logo-wrap{position:relative;display:grid;place-items:center;margin:3vh 0 0;line-height:0}
+#acLogo{position:relative;z-index:2;display:block;width:var(--logoW);height:auto;
   filter:drop-shadow(0 0 18px rgba(226,240,255,.35)) drop-shadow(0 0 70px rgba(140,190,255,.22));
   animation:logoIn 1.5s cubic-bezier(.16,1,.3,1) both, logoGlow 4.6s 1.5s ease-in-out infinite}
 @keyframes logoIn{0%{opacity:0;transform:scale(.86) translateY(18px);filter:blur(16px) brightness(2.4)}
@@ -77,25 +77,25 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
  100%{opacity:1;transform:none;filter:drop-shadow(0 0 18px rgba(226,240,255,.35)) drop-shadow(0 0 70px rgba(140,190,255,.22))}}
 @keyframes logoGlow{0%,100%{filter:drop-shadow(0 0 16px rgba(226,240,255,.30)) drop-shadow(0 0 60px rgba(140,190,255,.18))}
  50%{filter:drop-shadow(0 0 26px rgba(236,246,255,.55)) drop-shadow(0 0 96px rgba(150,200,255,.34))}}
-.shine{position:absolute;inset:0;margin:auto;z-index:3;width:min(560px,74vw);aspect-ratio:424/322;pointer-events:none;
+.shine{position:absolute;inset:0;margin:auto;z-index:3;width:var(--logoW);aspect-ratio:424/322;pointer-events:none;
   -webkit-mask:url(assets/logo-ac.png) center/contain no-repeat;mask:url(assets/logo-ac.png) center/contain no-repeat;
   background:linear-gradient(102deg,transparent 38%,rgba(120,210,255,.9) 48%,rgba(255,255,255,.95) 52%,transparent 62%);
   background-size:280% 100%;background-position:150% 0;animation:chrome 5s 1.9s ease-in-out infinite}
 @keyframes chrome{0%{background-position:150% 0}42%{background-position:-60% 0}100%{background-position:-60% 0}}
 /* anéis de energia */
 .ring{position:absolute;inset:0;margin:auto;z-index:1;border-radius:50%;pointer-events:none}
-.ring.r1{width:min(660px,88vw);aspect-ratio:1;border:1px solid rgba(180,205,230,.16);
+.ring.r1{width:calc(var(--logoW)*1.24);aspect-ratio:1;border:1px solid rgba(180,205,230,.16);
   animation:spin 26s linear infinite}
 .ring.r1::before,.ring.r1::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;
   background:#DCE7F5;box-shadow:0 0 14px #9FD4FF;top:-4px;left:50%}
 .ring.r1::after{top:auto;bottom:-4px}
-.ring.r2{width:min(500px,70vw);aspect-ratio:1;border:1px dashed rgba(150,190,230,.20);
+.ring.r2{width:calc(var(--logoW)*.95);aspect-ratio:1;border:1px dashed rgba(150,190,230,.20);
   animation:spin 18s linear infinite reverse}
-.ring.r3{width:min(420px,58vw);aspect-ratio:1;border:2px solid rgba(200,225,255,.35);
+.ring.r3{width:calc(var(--logoW)*.78);aspect-ratio:1;border:2px solid rgba(200,225,255,.35);
   animation:pulseRing 3.4s ease-out infinite}
 @keyframes pulseRing{0%{opacity:.5;transform:scale(.82)}70%{opacity:0;transform:scale(1.5)}100%{opacity:0}}
 /* reflexo */
-.reflect{margin-top:14px;width:min(560px,74vw);opacity:.16;transform:scaleY(-1);filter:blur(1px);
+.reflect{margin-top:10px;width:var(--logoW);max-height:9vh;overflow:hidden;opacity:.16;transform:scaleY(-1);filter:blur(1px);
   -webkit-mask-image:linear-gradient(transparent 42%,#000 100%);mask-image:linear-gradient(transparent 42%,#000 100%)}
 .reflect img{width:100%;display:block}
 .boot-actions{display:grid;justify-items:center;gap:14px;opacity:0;transform:translateY(14px);
