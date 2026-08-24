@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><!-- AC Play World · build 5 -->
+<html lang="pt-BR"><!-- AC Play World · build 7 -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -194,7 +194,7 @@ body.playing #viewport{opacity:1;pointer-events:auto;transition:opacity .8s .15s
 .portal:hover .trail{animation:trailUp 2.1s ease-out infinite}
 @keyframes trailUp{0%{opacity:0;transform:translateY(8px) scale(.6)}30%{opacity:.95}
  100%{opacity:0;transform:translateY(-74px) scale(1.1) rotate(28deg)}}
-.p-name{margin-top:12px;font-family:var(--display);font-size:13px;letter-spacing:.03em;text-transform:uppercase;
+.p-name{margin-top:13px;font-family:var(--display);font-size:15px;letter-spacing:.03em;text-transform:uppercase;
   text-align:center;color:var(--bone);text-shadow:0 2px 12px #000;transition:.25s;max-width:190px;line-height:1.25}
 .portal:hover .p-name{color:var(--c);letter-spacing:.09em}
 .p-nost{margin-top:4px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:#8A80A5;
@@ -357,7 +357,7 @@ body.focused .hint,body.panel .hint{opacity:0;transition-delay:0s}
 @media (max-width:860px){
   nav{display:none}
   .chip.games{display:none}
-  .p-name{font-size:10.5px;max-width:112px}
+  .p-name{font-size:11px;max-width:104px}
   .p-nost{display:none}
   .hint{bottom:78px;font-size:9.5px}
 }
@@ -544,7 +544,10 @@ const state = {found:new Set(), eggs:new Set(), achs:new Set(), sound:false, foc
 
 /* ============ ÁUDIO ============ */
 const Audio_ = (() => {
-  let ctx, master, amb = [], on = false;
+  const THEME_SRC = 'assets/theme.mp3', THEME_VOL = .55;
+  const LS = 13.96, LE = 150.45, XF = 2.6;   /* trecho que fica em loop + crossfade */
+  let ctx, master, amb = [], on = false, padGain, themeBuf, themeGain, themeTried = false,
+      themeTimer = null, live = [];
   const init = () => {
     if (ctx) return;
     ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -562,17 +565,55 @@ const Audio_ = (() => {
   };
   const ambient = () => {
     if (!ctx || amb.length) return;
+    padGain = ctx.createGain(); padGain.gain.value = 1; padGain.connect(master);
     [55, 82.4, 110, 164.8].forEach((f, i) => {
       const o = ctx.createOscillator(), g = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain();
       o.type = i > 1 ? 'sine' : 'triangle'; o.frequency.value = f;
       g.gain.value = .035 / (i + 1);
       l.frequency.value = .05 + i * .033; lg.gain.value = .02 / (i + 1);
-      l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(master);
+      l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(padGain);
       o.start(); l.start(); amb.push(o, l);
     });
   };
+  /* trilha em loop contínuo: assets/theme.mp3 (opcional).
+     Se o arquivo não existir, os pads sintetizados continuam tocando. */
+  /* toca um trecho [from,to] com crossfade nas pontas */
+  const segment = (from, to, when0, fadeIn) => {
+    const when = Math.max(when0, ctx.currentTime + .05);
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = themeBuf; src.connect(g); g.connect(themeGain);
+    const dur = to - from;
+    if (fadeIn) { g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(1, when + XF); }
+    else g.gain.setValueAtTime(1, when);
+    g.gain.setValueAtTime(1, when + dur - XF);
+    g.gain.linearRampToValueAtTime(0, when + dur);
+    src.start(when, from); src.stop(when + dur + .1);
+    live.push(src);
+    if (live.length > 4) live.splice(0, live.length - 4);
+    return when + dur - XF;
+  };
+  const chain = next => {
+    if (!themeBuf) return;
+    const at = segment(LS, LE, next, true);
+    themeTimer = setTimeout(() => chain(at), Math.max((at - ctx.currentTime - 2) * 1000, 500));
+  };
+  const loadTheme = async () => {
+    if (themeTried) return; themeTried = true;
+    try {
+      const r = await fetch(THEME_SRC, {cache:'force-cache'});
+      if (!r.ok) return;
+      themeBuf = await ctx.decodeAudioData(await r.arrayBuffer());
+      themeGain = ctx.createGain(); themeGain.gain.value = 0; themeGain.connect(master);
+      const t = ctx.currentTime + .08;
+      const at = segment(0, Math.min(LE, themeBuf.duration), t, false);
+      themeTimer = setTimeout(() => chain(at), Math.max((at - ctx.currentTime - 2) * 1000, 500));
+      themeGain.gain.linearRampToValueAtTime(THEME_VOL, t + 2.5);
+      if (padGain) padGain.gain.linearRampToValueAtTime(0, t + 2.5);
+      setTimeout(() => amb.forEach(o => { try { o.stop(); } catch(e){} }), 3000);
+    } catch (e) { /* sem trilha: segue com os pads sintetizados */ }
+  };
   return {
-    toggle(v){ init(); if (ctx.state === 'suspended') ctx.resume(); on = v; ambient();
+    toggle(v){ init(); if (ctx.state === 'suspended') ctx.resume(); on = v; ambient(); if (v) loadTheme();
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.linearRampToValueAtTime(v ? .55 : 0, ctx.currentTime + .5); return on; },
     hover(){ tone(1180, 0, 'sine', .05, .035); },
@@ -582,7 +623,15 @@ const Audio_ = (() => {
     discover(){ [660,880,1320].forEach((f,i)=>tone(f,i*.07,'sine',.2,.07)); },
     achieve(){ [523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.09,'triangle',.35,.07)); },
     launch(){ tone(120, 0, 'sawtooth', 1.6, .07, 1400); },
-    back(){ tone(500, 0, 'sine', .1, .04, 260); }
+    back(){ tone(500, 0, 'sine', .1, .04, 260); },
+    musicOut(sec = 1.2){ if (!themeGain) return;
+      themeGain.gain.cancelScheduledValues(ctx.currentTime);
+      themeGain.gain.setValueAtTime(themeGain.gain.value, ctx.currentTime);
+      themeGain.gain.linearRampToValueAtTime(0, ctx.currentTime + sec); },
+    musicIn(sec = 1.6){ if (!themeGain || !on) return;
+      themeGain.gain.cancelScheduledValues(ctx.currentTime);
+      themeGain.gain.setValueAtTime(themeGain.gain.value, ctx.currentTime);
+      themeGain.gain.linearRampToValueAtTime(THEME_VOL, ctx.currentTime + sec); }
   };
 })();
 
@@ -635,10 +684,10 @@ EGGS.forEach((e, i) => {
 
 function layout() {
   const mob = innerWidth < 860; state.mob = mob;
-  W = mob ? 680 : 1440; H = mob ? 1240 : 900;
+  W = mob ? 640 : 1400; H = mob ? 1120 : 860;
   world.style.width = W + 'px'; world.style.height = H + 'px';
   const cx = W / 2, cy = mob ? H * .5 : H * .49;
-  const rx = mob ? W * .34 : W * .365, ry = mob ? H * .385 : H * .335;
+  const rx = mob ? W * .37 : W * .37, ry = mob ? H * .36 : H * .35;
   pos = GAMES.map((_, i) => {
     const a = (-90 + i * 360 / GAMES.length) * Math.PI / 180;
     return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
@@ -646,7 +695,7 @@ function layout() {
   GAMES.forEach((g, i) => {
     portals[i].style.left = pos[i][0] + 'px';
     portals[i].style.top = pos[i][1] + 'px';
-    const s = mob ? (g.big ? 116 : 100) : (g.big ? 176 : 140);
+    const s = mob ? (g.big ? 156 : 132) : (g.big ? 232 : 186);
     portals[i].querySelector('.orb').style.setProperty('--size', s + 'px');
   });
   EGGS.forEach(e => { e.el.style.left = (e.rx * W) + 'px'; e.el.style.top = (e.ry * H) + 'px'; });
@@ -655,8 +704,8 @@ function layout() {
 
 let baseScale = 1, camX = 0, camY = 0, camS = 1;
 const fitScale = () => {
-  const pad = state.mob ? 34 : 110;
-  return Math.min((innerWidth - pad) / W, (innerHeight - 96 - pad) / H, 1.1);
+  const pad = state.mob ? 18 : 44;
+  return Math.min((innerWidth - pad) / W, (innerHeight - (state.mob ? 78 : 74) - pad) / H, 1.25);
 };
 function applyCam(instant) {
   camera.style.transition = instant ? 'none' : '';
@@ -814,6 +863,7 @@ function launch(i) {
   discover(i);
   launchEl.style.setProperty('--lc', g.color);
   launchEl.classList.add('show');
+  Audio_.musicOut(2.4);
   $('#lTitle').textContent = 'Preparando aventura...';
   $('#lFallback').style.display = 'none';
   Audio_.launch();
@@ -877,6 +927,9 @@ function setSound(v) {
   b.innerHTML = state.sound ? '🔊 Som ligado' : '🔇 Som desligado';
 }
 $('#soundBtn').addEventListener('click', () => setSound(!state.sound));
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && state.sound && !launchEl.classList.contains('show')) Audio_.musicIn();
+});
 
 /* ============ CANVAS ============ */
 const cv = $('#sky'), cx2 = cv.getContext('2d');
